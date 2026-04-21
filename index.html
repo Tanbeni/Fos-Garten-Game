@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wildtier-Quiz Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f1eb;
+      --surface: rgba(255,255,255,0.76);
+      --surface-solid: #fbfaf7;
+      --text: #1d2a22;
+      --muted: #5d6b63;
+      --line: rgba(29,42,34,0.10);
+      --accent: #1f6a43;
+      --accent-2: #d68b1f;
+      --good: #2d8a57;
+      --bad: #b14b3e;
+      --card-shadow: 0 12px 35px rgba(33, 42, 34, 0.10);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-full: 999px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Manrope', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(31,106,67,0.10), transparent 20%),
+        radial-gradient(circle at 85% 15%, rgba(214,139,31,0.10), transparent 18%),
+        linear-gradient(180deg, #f5f3ee 0%, #efede7 100%);
+    }
+
+    button { font: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .brand svg {
+      width: 34px;
+      height: 34px;
+      color: var(--accent);
+    }
+
+    .toggle {
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-card {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(31,106,67,0.09);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.8rem);
+      max-width: 8.5ch;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin: 0;
+      max-width: 56ch;
+      font-size: 1.04rem;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .mini {
+      padding: 14px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .mini strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .side-card {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .chipline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .game-card {
+      padding: 24px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hud-box {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .hud-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+
+    .hud-box strong {
+      font-size: 1.15rem;
+    }
+
+    .question-card {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 16px;
+      min-height: 190px;
+    }
+
+    .round-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .question-title {
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    .answer {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.82);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 58px;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .answer:hover {
+      transform: translateY(-2px);
+      border-color: rgba(31,106,67,0.22);
+      box-shadow: 0 8px 22px rgba(33,42,34,0.08);
+    }
+
+    .answer.correct {
+      background: rgba(45,138,87,0.12);
+      border-color: rgba(45,138,87,0.42);
+    }
+
+    .answer.wrong {
+      background: rgba(177,75,62,0.12);
+      border-color: rgba(177,75,62,0.38);
+    }
+
+    .answer:disabled { cursor: default; }
+
+    .footer-action {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .feedback {
+      font-weight: 800;
+      min-height: 28px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      min-height: 46px;
+      padding: 12px 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(31,106,67,0.22);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .side-panel {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .mission, .result-box, .fun-box {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.76);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .mission ul, .result-box ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(29,42,34,0.08);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #3f8d61);
+      transition: width .25s ease;
+    }
+
+    .animal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .animal-badge {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-weight: 800;
+    }
+
+    .screen-hidden { display: none; }
+
+    .result-screen {
+      text-align: left;
+      padding: 24px;
+    }
+
+    .result-score {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      margin: 10px 0 12px;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      border-radius: 4px;
+      opacity: 0.9;
+      animation: fall 1200ms linear forwards;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      to { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+    }
+
+    [data-theme="dark"] {
+      --bg: #151714;
+      --surface: rgba(28,30,27,0.82);
+      --surface-solid: #1d201d;
+      --text: #edf1ec;
+      --muted: #b2bbb4;
+      --line: rgba(255,255,255,0.10);
+      --accent: #58b37d;
+      --accent-2: #f0ae4c;
+      --good: #75d89d;
+      --bad: #f48d7e;
+      --card-shadow: 0 18px 36px rgba(0,0,0,0.24);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(88,179,125,0.12), transparent 20%),
+        radial-gradient(circle at 85% 15%, rgba(240,174,76,0.10), transparent 18%),
+        linear-gradient(180deg, #121411 0%, #181b17 100%);
+    }
+
+    @media (max-width: 960px) {
+      .hero, .main-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .hud, .stat-row { grid-template-columns: repeat(2, 1fr); }
+      .shell { width: min(100% - 18px, 1120px); }
+      .hero-card, .side-card, .game-card, .side-panel, .result-screen { padding: 18px; }
+      .topbar { border-radius: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-label="Wildtier Quiz Logo">
+          <path d="M14 38c6-12 12-18 18-18s12 6 18 18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="M18 40c2 8 8 12 14 12s12-4 14-12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="24" cy="28" r="3" fill="currentColor"/>
+          <circle cx="40" cy="28" r="3" fill="currentColor"/>
+          <path d="M29 36c2 2 4 2 6 0" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span>Wildtier-Quiz · FOS-Garten</span>
+      </div>
+      <button class="toggle" id="themeToggle" aria-label="Farbschema wechseln">🌙 Modus</button>
+    </header>
+
+    <section class="hero">
+      <article class="panel hero-card">
+        <div class="eyebrow">🎮 Spielerisch · modern · interaktiv</div>
+        <h1>Wer war nachts im Garten?</h1>
+        <p>Teste dein Gespür für Katze, Fuchs, Igel, Dachs und Marder. Sammle Punkte, halte deine Streak am Leben und knacke den Wildtier-Scout-Rang.</p>
+        <div class="stat-row">
+          <div class="mini"><strong>6</strong> schnelle Runden</div>
+          <div class="mini"><strong>+10</strong> Punkte pro Treffer</div>
+          <div class="mini"><strong>🔥</strong> Bonus für Serien</div>
+        </div>
+      </article>
+
+      <aside class="panel side-card">
+        <h2>Mission</h2>
+        <p>Du bekommst Hinweise zu Verhalten, Nahrung oder Lebensraum. Wähle das Tier, das am besten passt, und spiele dich zur Bestwertung.</p>
+        <div class="chipline">
+          <div class="chip">🐱 Katze</div>
+          <div class="chip">🦊 Fuchs</div>
+          <div class="chip">🦔 Igel</div>
+          <div class="chip">🦡 Dachs</div>
+          <div class="chip">🐾 Marder</div>
+        </div>
+        <button class="btn btn-primary" id="startBtn">Spiel starten</button>
+      </aside>
+    </section>
+
+    <main class="main-grid">
+      <section class="panel game-card">
+        <div id="gameScreen">
+          <div class="hud">
+            <div class="hud-box"><span>Punkte</span><strong id="score">0</strong></div>
+            <div class="hud-box"><span>Streak</span><strong id="streak">0</strong></div>
+            <div class="hud-box"><span>Runde</span><strong id="round">1 / 6</strong></div>
+            <div class="hud-box"><span>Scout-Level</span><strong id="rank">Starter</strong></div>
+          </div>
+
+          <div class="question-card">
+            <div class="round-tag">🔍 Neue Spur</div>
+            <h2 class="question-title" id="questionTitle">Bereit für die erste Spur?</h2>
+            <p class="question-text" id="questionText">Drücke auf Start und finde heraus, welches Tier am besten zu den Hinweisen passt.</p>
+          </div>
+
+          <div class="answers" id="answers"></div>
+
+          <div class="footer-action">
+            <div class="feedback" id="feedback">Klicke auf „Spiel starten“.</div>
+            <div>
+              <button class="btn btn-secondary" id="nextBtn" disabled>Nächste Runde</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resultScreen" class="screen-hidden result-screen">
+          <div class="eyebrow">🏁 Spiel beendet</div>
+          <h2>Dein Ergebnis</h2>
+          <div class="result-score" id="finalScore">0 / 60</div>
+          <p id="resultText">Du hast das Quiz geschafft.</p>
+          <div class="footer-action">
+            <button class="btn btn-primary" id="restartBtn">Nochmal spielen</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel side-panel">
+        <div class="mission">
+          <h3>So funktioniert's</h3>
+          <ul>
+            <li>Lies den Hinweis genau.</li>
+            <li>Tippe auf das passende Tier.</li>
+            <li>Treffer bringen Punkte und bauen deine Streak auf.</li>
+          </ul>
+        </div>
+
+        <div class="result-box">
+          <h3>Fortschritt</h3>
+          <div class="progress-track" aria-label="Spielfortschritt">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <ul>
+            <li>0–19 Punkte: Starter</li>
+            <li>20–39 Punkte: Fährtensucher</li>
+            <li>40–59 Punkte: Nachtprofi</li>
+            <li>60 Punkte: Wildtier-Scout</li>
+          </ul>
+        </div>
+
+        <div class="fun-box">
+          <h3>Tierpool</h3>
+          <div class="animal-badges">
+            <div class="animal-badge">🐱 Katze</div>
+            <div class="animal-badge">🦊 Fuchs</div>
+            <div class="animal-badge">🦔 Igel</div>
+            <div class="animal-badge">🦡 Dachs</div>
+            <div class="animal-badge">🐾 Marder</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: 'Leise Jägerin',
+        text: 'Dieses Tier wurde bei euch schon gesehen. Es schleicht oft elegant durch Gärten und jagt kleine Tiere.',
+        answers: ['🐱 Hauskatze', '🦊 Fuchs', '🦔 Igel', '🦡 Dachs'],
+        correct: 0,
+        fact: 'Richtig! Die Hauskatze bewegt sich oft leise und taucht besonders in der Dämmerung oder nachts auf.'
+      },
+      {
+        title: 'Stachelig unterwegs',
+        text: 'Wer sucht nachts nach Insekten, Würmern und Schnecken und mag Hecken, Laub und ruhige Gartenecken?',
+        answers: ['🐾 Marder', '🦔 Igel', '🦡 Dachs', '🐱 Hauskatze'],
+        correct: 1,
+        fact: 'Genau! Der Igel ist ein typischer Gartenbewohner und mag naturnahe, geschützte Ecken.'
+      },
+      {
+        title: 'Cleverer Stadtbewohner',
+        text: 'Welches Tier ist sehr anpassungsfähig, lebt oft auch im Siedlungsraum und sucht nach Mäusen, Früchten oder Insekten?',
+        answers: ['🦊 Fuchs', '🦡 Dachs', '🐱 Hauskatze', '🦔 Igel'],
+        correct: 0,
+        fact: 'Ja! Der Fuchs ist ein cleverer Allesfresser und kommt auch in Wohngebieten gut zurecht.'
+      },
+      {
+        title: 'Gräbt nach Larven',
+        text: 'Welches eher kräftige, scheue Tier kann nachts kleine Grablöcher hinterlassen, weil es im Boden nach Nahrung sucht?',
+        answers: ['🐾 Marder', '🦔 Igel', '🦡 Dachs', '🦊 Fuchs'],
+        correct: 2,
+        fact: 'Richtig! Der Dachs ist nachtaktiv und gräbt manchmal nach Würmern und Larven.'
+      },
+      {
+        title: 'Flink am Haus',
+        text: 'Welches Tier ist sehr schnell, scheu und oft in der Nähe von Häusern, Dächern oder Gärten unterwegs?',
+        answers: ['🦡 Dachs', '🐾 Marder', '🦔 Igel', '🦊 Fuchs'],
+        correct: 1,
+        fact: 'Treffer! Marder sind flink, neugierig und huschen oft nur ganz kurz durchs Bild.'
+      },
+      {
+        title: 'Warum überhaupt hier?',
+        text: 'Warum tauchen Wildtiere überhaupt in naturnahen Gärten auf?',
+        answers: ['Weil dort Disco-Licht ist', 'Weil Gärten Nahrung, Schutz und Wege bieten', 'Weil Häuser wärmer aussehen', 'Weil nur dort Regen fällt'],
+        correct: 1,
+        fact: 'Genau! Naturnahe Gärten sind wichtige kleine Lebensräume mitten im Siedlungsraum.'
+      }
+    ];
+
+    const scoreEl = document.getElementById('score');
+    const streakEl = document.getElementById('streak');
+    const roundEl = document.getElementById('round');
+    const rankEl = document.getElementById('rank');
+    const questionTitleEl = document.getElementById('questionTitle');
+    const questionTextEl = document.getElementById('questionText');
+    const answersEl = document.getElementById('answers');
+    const feedbackEl = document.getElementById('feedback');
+    const nextBtn = document.getElementById('nextBtn');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const gameScreen = document.getElementById('gameScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const finalScoreEl = document.getElementById('finalScore');
+    const resultTextEl = document.getElementById('resultText');
+    const progressBar = document.getElementById('progressBar');
+    const confetti = document.getElementById('confetti');
+    const themeToggle = document.getElementById('themeToggle');
+
+    let current = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+
+    function rankFromScore(value) {
+      if (value >= 60) return 'Wildtier-Scout';
+      if (value >= 40) return 'Nachtprofi';
+      if (value >= 20) return 'Fährtensucher';
+      return 'Starter';
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      roundEl.textContent = `${Math.min(current + 1, questions.length)} / ${questions.length}`;
+      rankEl.textContent = rankFromScore(score);
+      progressBar.style.width = `${(current / questions.length) * 100}%`;
+    }
+
+    function loadQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      const q = questions[current];
+      questionTitleEl.textContent = q.title;
+      questionTextEl.textContent = q.text;
+      feedbackEl.textContent = 'Wähle die beste Antwort.';
+      answersEl.innerHTML = '';
+
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer';
+        btn.innerHTML = `<strong>${answer}</strong>`;
+        btn.addEventListener('click', () => selectAnswer(index, btn));
+        answersEl.appendChild(btn);
+      });
+      updateHud();
+    }
+
+    function selectAnswer(index, button) {
+      if (answered) return;
+      answered = true;
+      const q = questions[current];
+      const answerButtons = [...document.querySelectorAll('.answer')];
+      answerButtons.forEach(btn => btn.disabled = true);
+
+      if (index === q.correct) {
+        const bonus = streak >= 2 ? 2 : 0;
+        score += 10 + bonus;
+        streak += 1;
+        button.classList.add('correct');
+        feedbackEl.textContent = `${q.fact} ${bonus ? `🔥 Streak-Bonus +${bonus}!` : '✨ +10 Punkte!'}`;
+      } else {
+        streak = 0;
+        button.classList.add('wrong');
+        answerButtons[q.correct].classList.add('correct');
+        feedbackEl.textContent = `Nicht ganz. ${q.fact}`;
+      }
+
+      updateHud();
+      nextBtn.disabled = false;
+      if (current === questions.length - 1) {
+        nextBtn.textContent = 'Ergebnis ansehen';
+      }
+    }
+
+    function showResult() {
+      gameScreen.classList.add('screen-hidden');
+      resultScreen.classList.remove('screen-hidden');
+      progressBar.style.width = '100%';
+      finalScoreEl.textContent = `${score} / 60`;
+
+      let text = 'Solider Start – du bist auf einer guten Spur.';
+      if (score >= 60) text = 'Perfekt! Du bist ein echter Wildtier-Scout. 🏆';
+      else if (score >= 40) text = 'Stark gespielt – du kennst dich im Nachtleben des Gartens schon richtig gut aus.';
+      else if (score >= 20) text = 'Gut gemacht – du wirst zum Fährtensucher.';
+      resultTextEl.textContent = text;
+      launchConfetti();
+    }
+
+    function nextRound() {
+      if (current < questions.length - 1) {
+        current += 1;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function resetGame() {
+      current = 0;
+      score = 0;
+      streak = 0;
+      nextBtn.textContent = 'Nächste Runde';
+      resultScreen.classList.add('screen-hidden');
+      gameScreen.classList.remove('screen-hidden');
+      loadQuestion();
+    }
+
+    function launchConfetti() {
+      confetti.innerHTML = '';
+      const colors = ['#1f6a43', '#d68b1f', '#2d8a57', '#ffffff', '#264e36'];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 250) + 'ms';
+        piece.style.transform = `translateY(-20px) rotate(${Math.random() * 180}deg)`;
+        confetti.appendChild(piece);
+      }
+      setTimeout(() => confetti.innerHTML = '', 1600);
+    }
+
+    startBtn.addEventListener('click', resetGame);
+    restartBtn.addEventListener('click', resetGame);
+    nextBtn.addEventListener('click', nextRound);
+
+    (() => {
+      const root = document.documentElement;
+      let mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', mode);
+      themeToggle.textContent = mode === 'dark' ? '☀️ Modus' : '🌙 Modus';
+      themeToggle.addEventListener('click', () => {
+        mode = mode === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', mode);
+        themeToggle.textContent = mode === 'dark' ? '☀️ Modus' : '🌙 Modus';
+      });
+    })();
+
+    updateHud();
+  </script>
+</body>
+</html>
